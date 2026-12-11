@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TrainSurff.com</title>
+  <style>
+    :root { --ink:#18212d; --red:#e33b32; --blue:#1f50b8; --panel:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:18px; color:var(--ink); background:#eef3f8; font-family:system-ui,-apple,sans-serif; }
+    .app { width:min(920px,100%); }
+    .stage { position:relative; overflow:hidden; border-radius:20px; background:#73bbe9; box-shadow:0 12px 38px #71829a55; aspect-ratio:5/2; }
+    .sky { position:absolute; inset:0; background:linear-gradient(#67b3e7,#daf3ff); }
+    .sun { position:absolute; width:64px; height:64px; right:12%; top:10%; border-radius:50%; background:#ffe27d; box-shadow:0 0 28px #fff9bd; }
+    .hill { position:absolute; left:-10%; width:120%; height:25%; bottom:26%; border-radius:50% 50% 0 0; background:#83bd79; }
+    .hill.back { bottom:31%; background:#a6d49d; transform:scaleX(.94); }
+    .ground { position:absolute; left:0; right:0; bottom:0; height:30%; background:#79a95c; }
+    .rail { position:absolute; left:-4%; right:-4%; bottom:19%; height:9px; background:#646d77; box-shadow:0 7px #30353b,0 15px #b8bec4; }
+    .train { position:absolute; left:-3%; right:-3%; bottom:22%; height:38%; border-radius:90px 70px 10px 10px; background:linear-gradient(#fff 0 62%,#dfe5eb 63% 82%,#303743 83%); border-bottom:8px solid #222832; z-index:2; }
+    .train:before { content:""; position:absolute; left:7%; right:7%; top:22%; height:7px; background:var(--red); box-shadow:0 10px var(--blue); }
+    .window { position:absolute; top:27%; width:18%; height:36%; border-radius:18px 18px 8px 8px; background:linear-gradient(135deg,#466b87,#101d2b); border:5px solid #edf1f4; box-shadow:inset 0 4px #fff7; }
+    .w1 { left:12%; }.w2 { left:34%; }.w3 { left:56%; }.w4 { right:5%; }
+    .pantograph { position:absolute; z-index:4; left:56%; bottom:58%; width:18%; height:22%; transition:.25s transform; transform-origin:bottom; }
+    .pantograph:before { content:""; position:absolute; width:76%; height:8px; left:12%; bottom:0; background:#252b33; transform:rotate(-29deg); transform-origin:left; box-shadow:0 -42px #252b33; }
+    .pantograph.down { transform:scaleY(.35); }
+    .rider { position:absolute; z-index:5; left:44%; bottom:59%; width:30%; height:11%; transition:left .12s, transform .25s; }
+    .body { position:absolute; left:12%; top:24%; width:56%; height:48%; border-radius:60% 38% 35% 55%; background:#171920; transform:rotate(-5deg); }
+    .backpack { position:absolute; left:12%; top:0; width:25%; height:80%; border-radius:12px; background:#4b5570; border:5px solid #171920; }
+    .head { position:absolute; right:-2%; top:5%; width:23%; aspect-ratio:1; border-radius:50%; background:#111419; }
+    .arm { position:absolute; right:-14%; top:25%; width:40%; height:15%; border-radius:20px; background:#171920; transform:rotate(10deg); }
+    .phone { position:absolute; right:-27%; top:-12%; width:10%; height:80%; border:3px solid #cfd5dc; border-radius:5px; background:#10243a; transform:rotate(8deg); }
+    .phone:after { content:attr(data-speed); position:absolute; inset:23% 0 auto; color:#68ffa9; text-align:center; font-size:clamp(8px,1.3vw,14px); font-weight:800; }
+    .hand { position:absolute; right:-18%; top:18%; width:9%; aspect-ratio:1; border-radius:50%; background:#111419; }
+    .rail-hand { position:absolute; right:-6%; bottom:-42%; width:8px; height:60px; background:#59616b; }
+    .rider.flying { left:25%; transform:rotate(72deg) translateY(90px); }
+    .rider.zapped { filter:drop-shadow(0 0 14px #ffe66a); }
+    .bubble { position:absolute; z-index:7; left:45%; top:8%; padding:10px 18px; border:3px solid #29231f; border-radius:22px; background:#fff; font-weight:800; }
+    .bubble:after { content:""; position:absolute; left:32px; bottom:-12px; width:16px; height:16px; background:#fff; border-right:3px solid #29231f; border-bottom:3px solid #29231f; transform:rotate(45deg); }
+    .controls { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; margin:14px 4px 8px; }
+    .speed { font-size:1.65rem; font-weight:900; min-width:120px; }
+    input[type=range] { width:100%; accent-color:var(--red); }
+    .buttons { display:flex; gap:10px; margin:10px 4px; }
+    button { border:0; border-radius:999px; padding:11px 18px; background:var(--red); color:#fff; font:700 1rem system-ui; cursor:pointer; }
+    .buttons button { flex:1; background:#45505d; }
+    .panel { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px; }
+    .card { padding:12px 14px; border-radius:14px; background:var(--panel); box-shadow:0 2px 12px #50607825; }
+    .card b { display:block; margin-top:5px; font-size:1.15rem; }
+    .bar { height:10px; overflow:hidden; border-radius:10px; background:#d9e0e8; }
+    .bar i { display:block; height:100%; width:100%; background:var(--blue); }
+    .message { display:none; margin:12px 4px; align-items:center; gap:12px; font-weight:800; }
+    @media (max-width:600px) { .panel{grid-template-columns:1fr}.bubble{font-size:.8rem}.buttons button{padding:10px 8px}.speed{min-width:100px;font-size:1.3rem} }
+  </style>
+</head>
+<body>
+<main class="app">
+  <h1 style="margin:0 4px 10px">TrainSurff.com</h1>
+  <div class="stage" id="stage">
+    <div class="sky"></div><div class="sun"></div><div class="hill back"></div><div class="hill"></div><div class="ground"></div><div class="rail"></div>
+    <div class="train"><i class="window w1"></i><i class="window w2"></i><i class="window w3"></i><i class="window w4"></i></div>
+    <div class="pantograph" id="pant"></div>
+    <div class="rider" id="rider"><div class="body"></div><div class="backpack"></div><div class="head"></div><div class="arm"></div><div class="hand"></div><div class="phone" id="phone" data-speed="120"></div><div class="rail-hand"></div></div>
+    <div class="bubble" id="bubble">Totally fine!</div>
+  </div>
+  <div class="buttons"><button id="back">◀ Crawl back</button><button id="forward">Crawl forward ▶</button><button id="pantBtn">Pantograph: UP</button></div>
+  <div class="controls"><div class="speed"><span id="speedText">120</span> km/h</div><input id="speed" type="range" min="0" max="300" step="10" value="120"><button id="pause">Pause</button></div>
+  <div class="message" id="message"><span id="messageText"></span><button id="again">Again</button></div>
+  <div class="panel">
+    <div class="card">Hand stamina <b id="staminaText">100%</b><div class="bar"><i id="staminaBar"></i></div></div>
+    <div class="card">Wind drag <b id="wind">20 N</b></div>
+    <div class="card">Grip margin <b id="grip">85 N</b></div>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let speed=120,target=120,stamina=100,left=44,paused=false,ended=false,pantDown=false,keys={left:false,right:false};
+  function update() {
+    if(!paused&&!ended){
+      speed += (target-speed)*.08;
+      const wind=30*(speed/300)**2, grip=105*(stamina/100);
+      $("wind").textContent=Math.round(wind)+" N";
+      $("grip").textContent=(grip-wind>=0?"+":"")+Math.round(grip-wind)+" N";
+      stamina=Math.max(0,stamina-(speed/300*.22+(grip-wind<20?.35:0)));
+      $("staminaText").textContent=Math.round(stamina)+"%";
+      $("staminaBar").style.width=stamina+"%";
+      const move=(keys.right?1:0)-(keys.left?1:0);
+      if(move) left=Math.max(8,Math.min(70,left+move*.16*(0.5+stamina/200)));
+      $("rider").style.left=left+"%";
+      $("phone").dataset.speed=Math.round(speed);
+      if(!pantDown&&left>54&&left<62){ended=true;$("rider").classList.add("zapped");$("bubble").textContent="Bzzzzt!";$("messageText").textContent="He touched the live pantograph.";showMessage();}
+      else if(grip-wind<0){ended=true;$("rider").classList.add("flying");$("bubble").textContent="Ouch!";$("messageText").textContent="The wind blew him off.";showMessage();}
+      else if(speed>=300&&stamina<8){ended=true;$("rider").classList.add("flying");$("bubble").textContent="Byeee!";$("messageText").textContent="He flew off at 300 km/h.";showMessage();}
+    }
+    if(!paused) $("stage").animate([{filter:"brightness(1)"},{filter:"brightness(1)"}],{duration:100});
+    requestAnimationFrame(update);
+  }
+  function showMessage(){ $("message").style.display="flex"; }
+  $("speed").oninput=e=>{target=+e.target.value;$("speedText").textContent=target};
+  $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume":"Pause"};
+  $("pantBtn").onclick=()=>{pantDown=!pantDown;$("pant").classList.toggle("down",pantDown);$("pantBtn").textContent="Pantograph: "+(pantDown?"DOWN":"UP")};
+  function bind(id,key){const el=$(id);el.onpointerdown=()=>keys[key]=true;el.onpointerup=el.onpointerleave=()=>keys[key]=false}
+  bind("back","left");bind("forward","right");
+  addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key.toLower()=="a")keys.left=true;if(e.key==="ArrowRight"||e.key.toLower()=="d")keys.right=true;if(e.key.toLower()=="p")$("pantBtn").click()});
+  addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLower()=="a")keys.left=false;if(e.key==="ArrowRight"||e.key.toLower()=="d")keys.right=false});
+  $("again").onclick=()=>{speed=target=120;stamina=100;left=44;ended=false;paused=false;$("rider").style.left="44%";$("rider").className="rider";$("bubble").textContent="Totally fine!";$("message").style.display="none";$("speed").value=120;$("speedText").textContent="120";$("staminaText").textContent="100%";$("staminaBar").style.width="100%"};
+  update();
+})();
+</script>
+</body>
+</html>
